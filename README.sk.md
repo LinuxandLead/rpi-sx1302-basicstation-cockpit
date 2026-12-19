@@ -80,3 +80,16 @@ Stiahni súbor `rpi-sx1302-basicstation-cockpit-v1.0.img.xz` zo sekcie **Release
    * Klikni na **Uložiť všetko a reštartovať Basic Station**.
 6. Zaregistrované **Gateway EUI** pridaj do svojho LoRaWAN Network Servera (ChirpStack, TTN a pod.).
 
+---
+
+## Poďakovanie a použité projekty
+Tento imidž stavia na existujúcich open-source projektoch. Veľká vďaka patrí ich autorom a správcom:
+* **[Cockpit Project](https://cockpit-project.org)** — za ľahké a modulárne webové rozhranie pre správu Linuxu. Tento imidž doň iba dopĺňa jednoduchý konfiguračný modul (`/usr/share/cockpit/basicstation`) na ovládanie a nastavenie LoRa Basics Station.
+* **[Semtech LoRa Basics Station](https://github.com)** & **`sx1302_hal`** — za LoRaWAN packet forwarder a hardvérovú vrstvu pre koncentrátory.
+* **[Raspberry Pi OS](https://raspberrypi.com)** & **[PiShrink](https://github.com)** — za základný operačný systém a nástroj na zmenšenie obrazu disku.
+
+---
+
+## Licencia
+Tento projekt (vlastný Cockpit plugin, úprava HAL knižnice a konfigurácia) je zverejnený ako slobodný open-source softvér pod licenciou **GNU General Public License v3.0 (GPL-3.0)** — môžete ho voľne používať, upravovať a ďalej šíriť bez akýchkoľvek obmedzení.
+

@@ -80,3 +80,17 @@ Download the latest `rpi-sx1302-basicstation-cockpit-v1.0.img.xz` file from the 
    * Click **Save All & Restart Basic Station**.
 6. Register the displayed **Gateway EUI** in your LoRaWAN Network Server (ChirpStack, TTN, etc.).
 
+---
+
+## Credits & Acknowledgments
+This image is built upon existing open-source projects. Special thanks to their authors and maintainers:
+* **[Cockpit Project](https://cockpit-project.org)** — for the lightweight, modular Linux web management interface. This image only adds a custom configuration plugin (`/usr/share/cockpit/basicstation`) for managing LoRa Basics Station.
+* **[Semtech LoRa Basics Station](https://github.com)** & **`sx1302_hal`** — for the LoRaWAN packet forwarder and concentrator hardware abstraction layer.
+* **[Raspberry Pi OS](https://raspberrypi.com)** & **[PiShrink](https://github.com)** — for the base operating system and image shrinking utility.
+
+---
+
+## License
+This project (custom Cockpit plugin, HAL patch, and build configuration) is released as free and open-source software under the **GNU General Public License v3.0 (GPL-3.0)** — feel free to use, modify, and share it without any restrictions.
+
+
