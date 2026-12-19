@@ -1,0 +1,82 @@
+🇬🇧 **English** | 🇸🇰 [Slovensky](README.sk.md)
+
+# Raspberry Pi SX1302 / SX1303 — LoRa Basics Station Image & Cockpit Web UI
+
+Ready-to-use 64-bit Raspberry Pi OS Lite image (`rpi-sx1302-basicstation-cockpit-v1.0.img.xz`) with pre-compiled **Semtech LoRa Basics Station (v2.0.6)** and a custom bilingual (**SK / EN**) **Cockpit Web UI plugin** for managing **RAK7248 / RAK Hotspot V2** and other SX1302/SX1303 gateways.
+
+---
+
+## Key Features
+* **Plug & Play Image:** No manual compilation or CLI configuration required. Flash the `.img.xz` file to a microSD card, boot, and configure everything in your web browser.
+* **Hardware-Patched Semtech HAL (`libloragw`):** Includes a custom patch for concentrator boards without an onboard I2C temperature sensor (STTS751), preventing `no temperature sensor found` and `lgw_receive` errors by falling back to a default `25.0 °C`.
+* **Custom Cockpit Web UI (`:9090`):**
+  * **Bilingual Interface (`SK` / `EN`):** Switch between Slovak and English in the top-right corner of the plugin.
+  * **Frequency Band Presets:** One-click configuration templates for **EU868**, **US915**, **AU915**, and **AS923** (`station.conf`).
+  * **One-Click SX1302 EUI Reader:** Reads the silicon EUI directly from the concentrator chip and updates `routerid` in `station.conf`.
+  * **GPIO Pin Configuration:** Easily set Reset GPIO (default `25` for RAK7248/RAK2287) and optional Enable/Power GPIO (e.g., `18`).
+  * **LNS Server Switcher:** Configure `tc.uri` (`ws://` or `wss://`) with quick preset buttons.
+  * **System Management:** Change hostname, restart `basicstation.service`, and view live `journalctl` logs directly in the browser.
+
+---
+
+## Hardware Compatibility
+
+> **Note:** This image has been physically tested and verified **only on RAK7248 / RAK Hotspot V2** (Raspberry Pi 4 + RAK2287 SPI). However, because the Cockpit plugin allows configuring custom Reset and Enable GPIO pins, it should work on any Raspberry Pi 4 / CM4 gateway using an SPI-connected **Semtech SX1302 or SX1303** concentrator.
+
+| Hardware / Miner | Concentrator | Reset GPIO | Enable / Power GPIO | Status |
+| :--- | :--- | :---: | :---: | :--- |
+| **RAK7248 / RAK Hotspot V2** | RAK2287 (SX1302 SPI) | `25` | *(empty)* | **Tested & Verified** |
+| **MNTD. Goldspot / Blackspot** | RAK2287 (SX1302 SPI) | `25` | *(empty)* | Untested (identical HW) |
+| **RPi 4 + RAK2287 Pi HAT** | RAK2287 (SX1302 SPI) | `25` | *(empty)* | Untested (identical HW) |
+| **SenseCAP M1** | WM1302 (SX1302 SPI) | `17` | `18` | Untested (adjust GPIO in UI) |
+| **RPi 4 + Seeed WM1302 HAT** | WM1302 (SX1302 SPI) | `17` | `18` | Untested (adjust GPIO in UI) |
+| **RPi 4 + Dragino PG1302** | PG1302 (SX1302 SPI) | `17` | `27` or `18` | Untested (adjust GPIO in UI) |
+| **Pisces P100 / Controllino** | SX1302 SPI | `17` | *(empty)* | Untested (adjust GPIO in UI) |
+| **Nebra Indoor / Outdoor Gen1** | SX1302 SPI | `17` or `25` | *(empty)* | Untested (adjust GPIO in UI) |
+
+### Unsupported Hardware
+* **Legacy SX1301 gateways** (e.g., RAK7246, RAK2245, Helium Hotspot V1) — requires `lgw1301` instead of `corecell`.
+* **USB concentrators** (e.g., RAK2287 USB) — default configuration uses SPI (`/dev/spidev0.0`).
+* **Non-Raspberry Pi miners** (e.g., Bobcat Miner 300, Linxdot, Browan MerryIoT).
+
+---
+
+## Default Credentials & Ports
+* **Web UI (Cockpit):** `https://<GATEWAY-IP>:9090`
+* **User Login (SSH & Web UI):** `user` / password: `user` *(click **Turn on administrative access** in the top bar of Cockpit to save configuration files)*
+* **Root Password:** `toor`
+
+---
+
+## Flashing the Image (Supported Tools)
+Download the latest `rpi-sx1302-basicstation-cockpit-v1.0.img.xz` file from the **Releases** section and write it to a microSD card (minimum 4 GB) using any of the following tools (no manual decompression needed):
+
+* **Raspberry Pi Imager** *(Windows / macOS / Linux)*:
+  1. Choose **Operating System -> Use custom** and select the downloaded `.img.xz` file.
+  2. Select your microSD card and click **Next**.
+  3. **Important:** When asked *"Would you like to apply OS customisation settings?"*, select **NO** (so you do not overwrite the pre-configured user accounts and Cockpit setup).
+* **BalenaEtcher** *(Windows / macOS / Linux)*:
+  1. Click **Flash from file** and select the `.img.xz` file.
+  2. Select your microSD card and click **Flash!**.
+* **Rufus** *(Windows)*:
+  1. Select your microSD card under **Device**.
+  2. Click **SELECT** and choose the `.img.xz` file.
+  3. Rufus will automatically switch to **DD Image mode** (partition scheme and file system options will be greyed out — this is expected and correct for raw disk images).
+  4. Click **START** and confirm the warning prompt.
+
+---
+
+## Quick Start Guide
+1. **Attach the LoRa antenna** before powering on the gateway!
+2. Insert the flashed microSD card into your gateway, connect Ethernet, and power it up *(on first boot, the root filesystem automatically expands to fill the entire microSD card)*.
+3. Find the gateway IP address in your router's DHCP leases and open `https://<GATEWAY-IP>:9090` in your browser (accept the self-signed TLS certificate warning).
+4. Log in as `user` (password `user`) and enable **Administrative access** at the top of the page.
+5. Open **LoRa Basic Station** from the left menu (switch to **EN** in the top-right corner if preferred):
+   * Set a unique **Hostname** (e.g., `RAK7248-1`).
+   * Verify **Reset GPIO pin** is set to `25` (or adjust according to the hardware table above).
+   * Select your regional **Frequency Band Preset** (**EU868**, **US915**, **AU915**, or **AS923**).
+   * Click **Read SX1302 Chip EUI & Insert into Config** to automatically populate your `routerid`.
+   * Enter your **LNS Server URI** (e.g., `ws://your-lns-server:3001` or `wss://...`).
+   * Click **Save All & Restart Basic Station**.
+6. Register the displayed **Gateway EUI** in your LoRaWAN Network Server (ChirpStack, TTN, etc.).
+
