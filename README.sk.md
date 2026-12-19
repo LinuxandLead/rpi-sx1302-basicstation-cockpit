@@ -1,3 +1,5 @@
+![RPi SX1302 / SX1303 LoRa Basics Station & Cockpit Web UI](banner.svg)
+
 🇬🇧 [English](README.md) | 🇸🇰 **Slovensky**
 
 # Raspberry Pi SX1302 / SX1303 — LoRa Basics Station imidž a Cockpit webové rozhranie
