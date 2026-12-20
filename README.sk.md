@@ -2,23 +2,32 @@
 
 🇬🇧 [English](README.md) | 🇸🇰 **Slovensky**
 
-# Raspberry Pi SX1302 / SX1303 — LoRa Basics Station Imidž & Cockpit Web UI
+# Raspberry Pi SX1302 / SX1303 — LoRa Basics Station Image & Cockpit Web UI
 
-Pripravený 64-bitový Raspberry Pi OS Lite imidž (`rpi-sx1302-basicstation-cockpit-v1.1.img.xz`) s predkompilovaným **Semtech LoRa Basics Station (v2.0.6)** a vlastným dvojjazyčným (**SK / EN**) **Cockpit Web UI pluginom** na správu **RAK7248 / RAK Hotspot V2** a ďalších SX1302/SX1303 brán.
+Pripravený 64-bitový obraz systému Raspberry Pi OS Lite (`rpi-sx1302-basicstation-cockpit-v1.2.img.xz`) s predkompilovaným **Semtech LoRa Basics Station (v2.0.6)** a vlastným dvojjazyčným (**SK / EN**) **Cockpit Web UI pluginom** na správu **RAK7248 / RAK Hotspot V2** a ďalších SX1302/SX1303 brán.
 
 ---
 
 ## Kľúčové vlastnosti
-* **Plug & Play imidž:** Žiadna ručná kompilácia ani zložité nastavovanie v príkazovom riadku. Súbor `.img.xz` stačí zapísať na microSD kartu, spustiť bránu a všetko nastaviť vo webovom prehliadači.
+* **Plug & Play obraz systému:** Žiadna ručná kompilácia ani zložité nastavovanie v príkazovom riadku. Súbor `.img.xz` stačí zapísať na microSD kartu, spustiť bránu a všetko nastaviť vo webovom prehliadači.
 * **Upravený Semtech HAL (`libloragw`):** Obsahuje vlastný patch pre dosky koncentrátorov bez integrovaného I2C teplotného senzora (STTS751), čím predchádza chybám `no temperature sensor found` a `lgw_receive` použitím predvolenej teploty `25.0 °C`.
+* **Lokálny `DevAddr` whitelist na bráne (upravený `lora.c`):** Podporuje filtrovanie prichádzajúcich LoRaWAN paketov priamo na bráne cez súbor `/opt/basicstation/whitelist.conf` (akceptuje rozsahy `OD-DO` v HEX aj samostatné 8-znakové adresy zariadení) s okamžitým načítaním bez reštartu služby.
 * **Vlastné webové rozhranie Cockpit (`:9090`):**
   * **Dvojjazyčné rozhranie (`SK` / `EN`):** Prepínanie medzi slovenčinou a angličtinou v pravom hornom rohu pluginu.
   * **Šablóny frekvenčných pásiem:** Nastavenie pre **EU868**, **US915**, **AU915** a **AS923** (`station.conf`) jedným klikom.
   * **Vyčítanie EUI čipu SX1302 jedným klikom:** Automaticky vyčíta 16-znakové EUI priamo z čipu koncentrátora cez SPI a zapíše ho do `routerid` v `station.conf`.
   * **Konfigurácia GPIO pinov:** Jednoduché nastavenie Reset GPIO (predvolene `25` pre RAK7248/RAK2287) a voliteľného Enable/Power GPIO (napr. `18`).
   * **Správa LNS servera a TLS / mTLS certifikátov:** Nastavenie `tc.uri` a správa súborov `tc.trust`, `tc.crt` a `tc.key` priamo v prehliadači (vrátane nahrávania súborov a tlačidla na vloženie systémového **Let's Encrypt Root CA**).
+  * **Záložka LoRa Whitelist:** Samostatná karta v menu na zapnutie/vypnutie lokálneho filtra a správu povolených rozsahov `DevAddr` alebo konkrétnych komerčných meračov bez reštartu `basicstation.service`.
   * **Správa systému:** Zmena názvu zariadenia (Hostname), reštart služby `basicstation.service` a živé logy z `journalctl` priamo v prehliadači.
-  
+
+---
+
+## História verzií
+* **`v1.2.0`:** Pridané vlastné lokálne filtrovanie `DevAddr` priamo v C kóde brány (`/opt/basicstation/whitelist.conf`) s okamžitou aplikáciou bez reštartu služby a samostatná záložka **LoRa Whitelist** v Cockpite.
+* **`v1.1.0`:** Pridaná kompletná správa **TLS / mTLS certifikátov a Auth Tokenov** (`tc.trust`, `tc.crt`, `tc.key`), nahrávanie súborov a tlačidlo na vloženie systémového **Let's Encrypt Root CA** vo webovom rozhraní.
+* **`v1.0.0`:** Úvodné vydanie so 64-bitovým Raspberry Pi OS Lite, upraveným `sx1302_hal` (`25.0 °C` záloha pri chýbajúcom senzore) a dvojjazyčným (**SK / EN**) konfiguračným pluginom v Cockpite.
+
 ---
 
 ## Ukážky rozhrania (Screenshots)
@@ -29,13 +38,16 @@ Pripravený 64-bitový Raspberry Pi OS Lite imidž (`rpi-sx1302-basicstation-coc
 ### Správa TLS / mTLS certifikátov a tokenov
 ![Cockpit TLS Certificate Manager](images/cockpit-ui-tls.png)
 
+### Správa lokálneho DevAddr whitelistu
+![Cockpit LoRa Whitelist Manager](images/cockpit-ui-whitelist.png)
+
 ---
 
 ## Hardvérová kompatibilita
 
-> **Poznámka:** Tento imidž bol fyzicky otestovaný a overený **iba na RAK7248 / RAK Hotspot V2** (Raspberry Pi 4 + RAK2287 SPI). Keďže však Cockpit plugin umožňuje nastaviť vlastné Reset a Enable GPIO piny, mal by fungovať na každej bráne s Raspberry Pi 4 / CM4 a koncentrátorom **Semtech SX1302 alebo SX1303** pripojeným cez SPI.
+> **Poznámka:** Tento obraz systému bol fyzicky otestovaný a overený **iba na RAK7248 / RAK Hotspot V2** (Raspberry Pi 4 + RAK2287 SPI). Keďže však Cockpit plugin umožňuje nastaviť vlastné Reset a Enable GPIO piny, mal by fungovať na každej bráne s Raspberry Pi 4 / CM4 a koncentrátorom **Semtech SX1302 alebo SX1303** pripojeným cez SPI.
 >
-> *Otestovali ste tento imidž na inej SX1302/SX1303 bráne? Otvorte prosím **Issue** na GitHube a podeľte sa o funkčné nastavenie GPIO pinov, radi túto tabuľku doplníme!*
+> *Otestovali ste tento obraz na inej SX1302/SX1303 bráne? Otvorte prosím **Issue** na GitHube a podeľte sa o funkčné nastavenie GPIO pinov, radi túto tabuľku doplníme!*
 
 | Hardvér / Miner | Koncentrátor | Reset GPIO | Enable / Power GPIO | Stav |
 | :--- | :--- | :---: | :---: | :--- |
@@ -53,23 +65,19 @@ Pripravený 64-bitový Raspberry Pi OS Lite imidž (`rpi-sx1302-basicstation-coc
 * **Staršie SX1301 brány** (napr. RAK7246, RAK2245, Helium Hotspot V1) — vyžadujú `lgw1301` namiesto `corecell`.
 * **USB koncentrátory** (napr. RAK2287 USB) — predvolená konfigurácia používa SPI (`/dev/spidev0.0`).
 * **Minery bez Raspberry Pi** (napr. Bobcat Miner 300, Linxdot, Browan MerryIoT, Nebra Rock Pi verzia).
-
-
----
-
 ---
 
 ## Predvolené prihlasovacie údaje a porty
-* **Webové rozhranie (Cockpit):** `https://<IP-BRANY>:9090
+* **Webové rozhranie (Cockpit):** port `9090` (`IP-ADRESA-IP:9090`)
 * **Používateľ (SSH aj Web UI):** `user` / heslo: `user` *(pre ukladanie zmien v Cockpite klikni v hornej lište na **Turn on administrative access** a potvrď heslom `user`)*
-* **Heslo pre `root`:** `toor`
+* **Heslo pre `root`:** `[toor]`
 
 > **Bezpečnostné odporúčanie:** Po úvodnom nastavení si nezabudnite zmeniť predvolené heslá pre účty `user` aj `root` (priamo v Cockpite v sekcii **Accounts** alebo v termináli príkazmi `passwd` a `sudo passwd root`).
 
 ---
 
-## Zápis imidžu na SD kartu (podporované nástroje)
-Stiahnite si najnovší súbor `rpi-sx1302-basicstation-cockpit-v1.1.img.xz` zo sekcie **Releases** a zapíšte ho na microSD kartu (minimálne 8 GB) pomocou ktoréhokoľvek z nasledujúcich programov (súbor netreba vopred rozbaľovať):
+## Zápis obrazu na SD kartu (podporované nástroje)
+Stiahnite si najnovší súbor `rpi-sx1302-basicstation-cockpit-v1.2.img.xz` zo sekcie **Releases** a zapíšte ho na microSD kartu (minimálne 8 GB) pomocou ktoréhokoľvek z nasledujúcich programov (súbor netreba vopred rozbaľovať):
 
 * **Raspberry Pi Imager** *(Windows / macOS / Linux)*:
   1. Zvoľte **Operating System -> Use custom** a vyberte stiahnutý súbor `.img.xz`.
@@ -99,17 +107,19 @@ Stiahnite si najnovší súbor `rpi-sx1302-basicstation-cockpit-v1.1.img.xz` zo 
    * Kliknite na **Vyčítať EUI z čipu SX1302 a vložiť do configu**, čím sa automaticky vyplní váš `routerid`.
    * Zadajte adresu vášho **LNS servera** (pre šifrované spojenie rozbaľte sekciu **TLS Certifikáty & Auth Token** a vložte systémový **Let's Encrypt Root CA** alebo nahrajte súbory `tc.trust`, `tc.crt` a `tc.key`).
    * Kliknite na **Uložiť všetko a reštartovať Basic Station**.
-6. Zobrazené **Gateway EUI** zaregistrujte vo svojom LoRaWAN Network Serveri (ChirpStack, TTN a pod.).
+6. *(Voliteľné)* V ľavom menu otvorte **LoRa Whitelist**, ak chcete obmedziť preposielanie paketov iba na konkrétne rozsahy `DevAddr` (napr. `00000000-01FFFFFF`) alebo jednotlivé 8-znakové adresy zariadení — zmeny sa prejavia okamžite bez reštartu služby.
+7. Zobrazené **Gateway EUI** zaregistrujte vo svojom LoRaWAN Network Serveri (ChirpStack, TTN a pod.).
 
 ---
 
 ## Poďakovanie a použité projekty
-Tento imidž stavia na existujúcich open-source projektoch. Veľká vďaka patrí ich autorom a správcom:
-* **Cockpit Project** — za ľahké a modulárne webové rozhranie pre správu Linuxu. Tento imidž doň iba dopĺňa jednoduchý konfiguračný modul (`/usr/share/cockpit/basicstation`) na ovládanie a nastavenie LoRa Basics Station.
+Tento obraz systému stavia na existujúcich open-source projektoch. Veľká vďaka patrí ich autorom a správcom:
+* **Cockpit Project** — za ľahké a modulárne webové rozhranie pre správu Linuxu. Tento obraz doň iba dopĺňa jednoduchý konfiguračný modul (`/usr/share/cockpit/basicstation`) na ovládanie LoRa Basics Station a lokálneho whitelistu.
 * **Semtech LoRa Basics Station** & **`sx1302_hal`** — za LoRaWAN packet forwarder a hardvérovú vrstvu pre koncentrátory.
 * **Raspberry Pi OS** & **PiShrink** — za základný operačný systém a nástroj na zmenšenie obrazu disku.
 
 ---
 
 ## Licencia
-Tento projekt (vlastný Cockpit plugin, úprava HAL knižnice a konfigurácia) je zverejnený ako slobodný open-source softvér pod licenciou **GNU General Public License v3.0 (GPL-3.0)** — môžete ho voľne používať, upravovať a ďalej šíriť bez akýchkoľvek obmedzení.
+Tento projekt (vlastný Cockpit plugin, úpravy HAL/whitelist knižníc a konfigurácia) je zverejnený ako slobodný open-source softvér pod licenciou **GNU General Public License v3.0 (GPL-3.0)** — môžete ho voľne používať, upravovať a ďalej šíriť bez akýchkoľvek obmedzení.
+

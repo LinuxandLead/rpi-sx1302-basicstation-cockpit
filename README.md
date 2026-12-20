@@ -4,21 +4,30 @@
 
 # Raspberry Pi SX1302 / SX1303 — LoRa Basics Station Image & Cockpit Web UI
 
-Ready-to-use 64-bit Raspberry Pi OS Lite image (`rpi-sx1302-basicstation-cockpit-v1.1.img.xz`) with pre-compiled **Semtech LoRa Basics Station (v2.0.6)** and a custom bilingual (**SK / EN**) **Cockpit Web UI plugin** for managing **RAK7248 / RAK Hotspot V2** and other SX1302/SX1303 gateways.
+Ready-to-use 64-bit Raspberry Pi OS Lite image (`rpi-sx1302-basicstation-cockpit-v1.2.img.xz`) with pre-compiled **Semtech LoRa Basics Station (v2.0.6)** and a custom bilingual (**SK / EN**) **Cockpit Web UI plugin** for managing **RAK7248 / RAK Hotspot V2** and other SX1302/SX1303 gateways.
 
 ---
 
 ## Key Features
 * **Plug & Play Image:** No manual compilation or CLI configuration required. Flash the `.img.xz` file to a microSD card, boot, and configure everything in your web browser.
 * **Hardware-Patched Semtech HAL (`libloragw`):** Includes a custom patch for concentrator boards without an onboard I2C temperature sensor (STTS751), preventing `no temperature sensor found` and `lgw_receive` errors by falling back to a default `25.0 °C`.
+* **Local `DevAddr` Whitelist Engine (Patched `lora.c`):** Supports filtering incoming LoRaWAN packets directly on the gateway via `/opt/basicstation/whitelist.conf` (accepting both `START-END` HEX ranges and single 8-character device addresses) with instant hot-reload and zero service downtime.
 * **Custom Cockpit Web UI (`:9090`):**
   * **Bilingual Interface (`SK` / `EN`):** Switch between Slovak and English in the top-right corner of the plugin.
   * **Frequency Band Presets:** One-click configuration templates for **EU868**, **US915**, **AU915**, and **AS923** (`station.conf`).
   * **One-Click SX1302 EUI Reader:** Reads the silicon EUI directly from the concentrator chip and updates `routerid` in `station.conf`.
   * **GPIO Pin Configuration:** Easily set Reset GPIO (default `25` for RAK7248/RAK2287) and optional Enable/Power GPIO (e.g., `18`).
-  * **LNS Server & TLS / mTLS Manager:** Configure `tc.uri` (`ws://` or `wss://`) and manage `tc.trust`, `tc.crt`, and `tc.key` directly in the browser (including file uploaders and a one-click button to load the system **Let's Encrypt Root CA**).
+  * **LNS Server & TLS / mTLS Manager:** Configure `tc.uri` and manage `tc.trust`, `tc.crt`, and `tc.key` directly in the browser (including file uploaders and a one-click button to load the system **Let's Encrypt Root CA**).
+  * **LoRa Whitelist Tab:** Dedicated menu tab to enable/disable local gateway filtering and manage allowed `DevAddr` ranges or individual commercial sensors without restarting `basicstation.service`.
   * **System Management:** Change hostname, restart `basicstation.service`, and view live `journalctl` logs directly in the browser.
-  
+
+---
+
+## Release History
+* **`v1.2.0`:** Added custom C-level local `DevAddr` whitelist filtering (`/opt/basicstation/whitelist.conf`) with instant hot-reload (no service restart required) and a dedicated **LoRa Whitelist** tab in Cockpit.
+* **`v1.1.0`:** Added full **TLS / mTLS certificate & Auth Token management** (`tc.trust`, `tc.crt`, `tc.key`), file uploaders, and a one-click **Let's Encrypt Root CA** button in the Web UI.
+* **`v1.0.0`:** Initial release with 64-bit Raspberry Pi OS Lite, patched Semtech `sx1302_hal` (`25.0 °C` sensor fallback), and bilingual (**SK / EN**) Cockpit configuration plugin.
+
 ---
 
 ## Screenshots
@@ -29,6 +38,8 @@ Ready-to-use 64-bit Raspberry Pi OS Lite image (`rpi-sx1302-basicstation-cockpit
 ### TLS / mTLS Certificate & Auth Token Manager
 ![Cockpit TLS Certificate Manager](images/cockpit-ui-tls.png)
 
+### Local DevAddr Whitelist Manager
+![Cockpit LoRa Whitelist Manager](images/cockpit-ui-whitelist.png)
 
 ---
 
@@ -54,20 +65,19 @@ Ready-to-use 64-bit Raspberry Pi OS Lite image (`rpi-sx1302-basicstation-cockpit
 * **Legacy SX1301 gateways** (e.g., RAK7246, RAK2245, Helium Hotspot V1) — requires `lgw1301` instead of `corecell`.
 * **USB concentrators** (e.g., RAK2287 USB) — default configuration uses SPI (`/dev/spidev0.0`).
 * **Non-Raspberry Pi miners** (e.g., Bobcat Miner 300, Linxdot, Browan MerryIoT, Nebra Rock Pi edition).
-
 ---
 
 ## Default Credentials & Ports
-* **Web UI (Cockpit):** `https://<GATEWAY-IP>:9090`
+* **Web UI (Cockpit):** port `9090` (`IP-ADDRESS:9090`)
 * **User Login (SSH & Web UI):** `user` / password: `user` *(click **Turn on administrative access** in the top bar of Cockpit and confirm with password `user` to save configuration files)*
-* **Root Password:** `toor`
+* **Root Password:** `[toor]`
 
 > **Security Tip:** Be sure to change the default passwords for both `user` and `root` after initial setup (via **Accounts** in Cockpit or by running `passwd` and `sudo passwd root` in the terminal).
 
 ---
 
 ## Flashing the Image (Supported Tools)
-Download the latest `rpi-sx1302-basicstation-cockpit-v1.1.img.xz` file from the **Releases** section and write it to a microSD card (minimum 8 GB) using any of the following tools (no manual decompression needed):
+Download the latest `rpi-sx1302-basicstation-cockpit-v1.2.img.xz` file from the **Releases** section and write it to a microSD card (minimum 8 GB) using any of the following tools (no manual decompression needed):
 
 * **Raspberry Pi Imager** *(Windows / macOS / Linux)*:
   1. Choose **Operating System -> Use custom** and select the downloaded `.img.xz` file.
@@ -97,40 +107,19 @@ Download the latest `rpi-sx1302-basicstation-cockpit-v1.1.img.xz` file from the 
    * Click **Read SX1302 Chip EUI & Insert into Config** to automatically populate your `routerid`.
    * Enter your **LNS Server URI** (for encrypted connections, expand **TLS Certificates & Auth Token** to load the system **Let's Encrypt Root CA** or upload `tc.trust`, `tc.crt`, and `tc.key`).
    * Click **Save All & Restart Basic Station**.
-6. Register the displayed **Gateway EUI** in your LoRaWAN Network Server (ChirpStack, TTN, etc.).
+6. *(Optional)* Open **LoRa Whitelist** from the left menu to restrict packet forwarding to specific `DevAddr` ranges (e.g., `00000000-01FFFFFF`) or individual 8-character device addresses — changes take effect immediately without restarting the service.
+7. Register the displayed **Gateway EUI** in your LoRaWAN Network Server (ChirpStack, TTN, etc.).
 
 ---
 
 ## Credits & Acknowledgments
 This image is built upon existing open-source projects. Special thanks to their authors and maintainers:
-* **Cockpit Project** — for the lightweight, modular Linux web management interface. This image only adds a custom configuration plugin (`/usr/share/cockpit/basicstation`) for managing LoRa Basics Station.
+* **Cockpit Project** — for the lightweight, modular Linux web management interface. This image adds a custom configuration plugin (`/usr/share/cockpit/basicstation`) for managing LoRa Basics Station and local device whitelisting.
 * **Semtech LoRa Basics Station** & **`sx1302_hal`** — for the LoRaWAN packet forwarder and concentrator hardware abstraction layer.
 * **Raspberry Pi OS** & **PiShrink** — for the base operating system and image shrinking utility.
 
 ---
 
 ## License
-This project (custom Cockpit plugin, HAL patch, and build configuration) is released as free and open-source software under the **GNU General Public License v3.0 (GPL-3.0)** — feel free to use, modify, and share it without any restrictions.
-
-
-   * Verify **Reset GPIO pin** is set to `25` (or adjust according to the hardware table above).
-   * Select your regional **Frequency Band Preset** (**EU868**, **US915**, **AU915**, or **AS923**).
-   * Click **Read SX1302 Chip EUI & Insert into Config** to automatically populate your `routerid`.
-   * Enter your **LNS Server URI** (e.g., `ws://your-lns-server:3001` or `wss://...`).
-   * Click **Save All & Restart Basic Station**.
-6. Register the displayed **Gateway EUI** in your LoRaWAN Network Server (ChirpStack, TTN, etc.).
-
----
-
-## Credits & Acknowledgments
-This image is built upon existing open-source projects. Special thanks to their authors and maintainers:
-* **[Cockpit Project](https://cockpit-project.org)** — for the lightweight, modular Linux web management interface. This image only adds a custom configuration plugin (`/usr/share/cockpit/basicstation`) for managing LoRa Basics Station.
-* **[Semtech LoRa Basics Station](https://github.com)** & **`sx1302_hal`** — for the LoRaWAN packet forwarder and concentrator hardware abstraction layer.
-* **[Raspberry Pi OS](https://raspberrypi.com)** & **[PiShrink](https://github.com)** — for the base operating system and image shrinking utility.
-
----
-
-## License
-This project (custom Cockpit plugin, HAL patch, and build configuration) is released as free and open-source software under the **GNU General Public License v3.0 (GPL-3.0)** — feel free to use, modify, and share it without any restrictions.
-
+This project (custom Cockpit plugin, HAL/whitelist patches, and build configuration) is released as free and open-source software under the **GNU General Public License v3.0 (GPL-3.0)** — feel free to use, modify, and share it without any restrictions.
 
