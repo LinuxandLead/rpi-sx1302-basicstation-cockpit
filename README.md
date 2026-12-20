@@ -18,6 +18,17 @@ Ready-to-use 64-bit Raspberry Pi OS Lite image (`rpi-sx1302-basicstation-cockpit
   * **GPIO Pin Configuration:** Easily set Reset GPIO (default `25` for RAK7248/RAK2287) and optional Enable/Power GPIO (e.g., `18`).
   * **LNS Server & TLS / mTLS Manager:** Configure `tc.uri` (`ws://` or `wss://`) and manage `tc.trust`, `tc.crt`, and `tc.key` directly in the browser (including file uploaders and a one-click button to load the system **Let's Encrypt Root CA**).
   * **System Management:** Change hostname, restart `basicstation.service`, and view live `journalctl` logs directly in the browser.
+  
+---
+
+## Screenshots
+
+### Cockpit Management Interface
+![Cockpit LoRa Basic Station Web UI](images/cockpit-ui-main.png)
+
+### TLS / mTLS Certificate & Auth Token Manager
+![Cockpit TLS Certificate Manager](images/cockpit-ui-tls.png)
+
 
 ---
 

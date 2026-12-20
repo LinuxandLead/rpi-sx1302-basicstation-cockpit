@@ -18,6 +18,16 @@ Pripravený 64-bitový Raspberry Pi OS Lite imidž (`rpi-sx1302-basicstation-coc
   * **Konfigurácia GPIO pinov:** Jednoduché nastavenie Reset GPIO (predvolene `25` pre RAK7248/RAK2287) a voliteľného Enable/Power GPIO (napr. `18`).
   * **Správa LNS servera a TLS / mTLS certifikátov:** Nastavenie `tc.uri` a správa súborov `tc.trust`, `tc.crt` a `tc.key` priamo v prehliadači (vrátane nahrávania súborov a tlačidla na vloženie systémového **Let's Encrypt Root CA**).
   * **Správa systému:** Zmena názvu zariadenia (Hostname), reštart služby `basicstation.service` a živé logy z `journalctl` priamo v prehliadači.
+  
+---
+
+## Ukážky rozhrania (Screenshots)
+
+### Hlavné rozhranie správy v Cockpite
+![Cockpit LoRa Basic Station Web UI](images/cockpit-ui-main.png)
+
+### Správa TLS / mTLS certifikátov a tokenov
+![Cockpit TLS Certificate Manager](images/cockpit-ui-tls.png)
 
 ---
 
