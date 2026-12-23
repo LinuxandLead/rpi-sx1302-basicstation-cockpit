@@ -119,6 +119,28 @@ Tento obraz systému stavia na existujúcich open-source projektoch. Veľká vď
 * **Raspberry Pi OS** & **PiShrink** — za základný operačný systém a nástroj na zmenšenie obrazu disku.
 
 ---
+---
+
+## Štruktúra repozitára a súlad s licenciou GPL-3.0
+
+Všetky publikované SD obrazy (`.img`) v sekcii Releases sú skompilované priamo zo zdrojových kódov a patchov zverejnených v tomto repozitári v súlade s licenciou **GNU General Public License v3.0 (GPL-3.0)**:
+
+* **`patches/0001-local-devaddr-whitelist.patch`** — Zdrojový patch pre súbor `src/lora.c` založený na **Semtech LoRa Basics™ Station v2.0.6** (`platform=corecell`, `variant=std`). Pridáva funkciu `check_local_devaddr_whitelist()` pre okamžité filtrovanie prichádzajúcich paketov cez `/opt/basicstation/whitelist.conf` bez reštartu služby.
+* **`cockpit-basicstation/`** — Kompletný webový plugin pre Cockpit (`index.html`, `app.js`, `whitelist.html`, `whitelist.js`, `style.css`, `manifest.json`), ktorý sa inštaluje do `/usr/share/cockpit/basicstation/`.
+* **`config/`** — Predvolená hardvérová konfigurácia koncentrátora (`station.conf` pre SX1302/SX1303 SPI a rádiové kanály) a resetovací skript koncentrátora (`reset_lgw.sh`).
+* **`systemd/`** — Definície systémových služieb (`basicstation.service` pre automatické spúšťanie brány a `gateway-firstboot.service` + `gateway-firstboot.sh` na vygenerovanie unikátnych kľúčov pri prvom štarte).
+
+## Správanie OTAA zariadení pri zapnutom lokálnom whiteliste
+
+* **Join Request pakety (`MHDR = 0x00`) prechádzajú vždy:** OTAA `Join Request` neobsahuje `DevAddr` (obsahuje iba `JoinEUI` a `DevEUI`). Lokálny filter sa aplikuje **výhradne na dátové uplink rámce (`FRAMETYPE_DAUP` / `FRAMETYPE_DCUP`)**, takže žiadosť o pripojenie (Join) brána vždy prepustí na LNS.
+* **Povolenie dátovej prevádzky OTAA uzlov:** Po úspešnom OTAA Joine pridelí LNS zariadeniu dynamickú adresu `DevAddr`. Aby brána nezahadzovala následné dátové pakety nového OTAA uzla, pridajte do whitelistu celý prideľovací rozsah vášho LNS (pre predvolený ChirpStack NetID `0`/`1` stačí v záložke *Whitelist* kliknúť na **„+ Pridať rozsah ChirpStack (00000000-01FFFFFF)“**).
+
+## Predvolené prihlasovacie údaje a bezpečnosť pri prvom štarte
+
+* **Predvolený účet:** `user` / `user` (účet `root` je v predvolenom stave zamknutý a zakázaný v SSH).
+* **Okamžitá zmena hesla:** Ihneď po prvom spustení brány sa prihláste cez SSH (`ssh user@<IP_BRANY>`) alebo cez terminál v Cockpite (`https://<IP_BRANY>:9090`) a zmeňte predvolené heslo príkazom `passwd`.
+* **Unikátna identita každej brány:** Pri prvom štarte služba `gateway-firstboot.service` automaticky vygeneruje nový `/etc/machine-id`, unikátne SSH host kľúče (`/etc/ssh/ssh_host_*`) a nový TLS certifikát pre webové rozhranie Cockpit.
+
 
 ## Licencia
 Tento projekt (vlastný Cockpit plugin, úpravy HAL/whitelist knižníc a konfigurácia) je zverejnený ako slobodný open-source softvér pod licenciou **GNU General Public License v3.0 (GPL-3.0)** — môžete ho voľne používať, upravovať a ďalej šíriť bez akýchkoľvek obmedzení.

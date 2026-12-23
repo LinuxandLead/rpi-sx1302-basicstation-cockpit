@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<title>LoRa Basic Station</title>
+<script src="../base1/cockpit.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="header-row">
+    <h1 id="t-title">LoRa Basic Station — Správa brány</h1>
+    <div>
+      <button type="button" class="lang-btn" id="lang-sk">SK</button>
+      <button type="button" class="lang-btn" id="lang-en">EN</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <label id="t-host-lbl">Názov zariadenia (Hostname)</label>
+    <div class="row">
+      <input type="text" id="hostname" style="max-width: 300px;" placeholder="RAK7248-1">
+      <button type="button" id="btn-host">Uložiť Hostname</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <label id="t-gpio-lbl">GPIO Reset / Enable piny koncentrátora (reset_lgw.sh)</label>
+    <div class="row">
+      <div>
+        <span class="hint" id="t-rst-hint">Reset GPIO pin (RAK7248/RAK2287 = 25)</span>
+        <input type="text" id="pin-rst" style="width: 140px;" value="25">
+      </div>
+      <div>
+        <span class="hint" id="t-en-hint">Enable / Power GPIO pin (voliteľné, napr. 18)</span>
+        <input type="text" id="pin-en" style="width: 160px;" placeholder="prázdne = nepoužiť">
+      </div>
+    </div>
+    <div class="hint" id="t-gpio-hint">Upraví /opt/basicstation/reset_lgw.sh pri uložení celej konfigurácie.</div>
+  </div>
+
+  <div class="card">
+    <label id="t-uri-lbl">LNS Server URI (tc.uri)</label>
+    <input type="text" id="uri" placeholder="ws://lns-server:3001">
+    <div class="row" style="margin-top: 8px;">
+      <button type="button" class="sec" id="btn-prod-ws">Vzor: Produkčný WS</button>
+      <button type="button" class="sec" id="btn-prod-wss">Vzor: Produkčný WSS (TLS)</button>
+      <button type="button" class="sec" id="btn-local">Vzor: Lokálny test (192.168.1.100)</button>
+    </div>
+    <div class="hint" id="t-uri-hint">Zadajte adresu LNS servera vrátane portu (napr. ws://server:3001 alebo wss://server:8887).</div>
+
+    <details style="margin-top: 14px;">
+      <summary id="t-tls-sum">TLS Certifikáty &amp; Auth Token (voliteľné pre wss://)</summary>
+      <div class="tls-box">
+        <div class="row" style="margin-bottom: 10px;">
+          <button type="button" class="sec" id="btn-le-ca">Vložiť systémový Let's Encrypt Root CA</button>
+          <button type="button" class="danger" id="btn-tls-clear">Vymazať všetky certifikáty</button>
+        </div>
+
+        <label for="tc-trust">tc.trust (Server Root CA certifikát — ca.pem)</label>
+        <input type="file" id="file-trust" class="file-in" accept=".pem,.crt,.cer,.txt">
+        <textarea id="tc-trust" rows="4" placeholder="-----BEGIN CERTIFICATE----- ..."></textarea>
+
+        <label for="tc-crt" style="margin-top: 10px;">tc.crt (Klientský certifikát brány — len pre mTLS, cert.pem)</label>
+        <input type="file" id="file-crt" class="file-in" accept=".pem,.crt,.cer,.txt">
+        <textarea id="tc-crt" rows="4" placeholder="-----BEGIN CERTIFICATE----- ... (voliteľné)"></textarea>
+
+        <label for="tc-key" style="margin-top: 10px;">tc.key (Súkromný kľúč pre mTLS alebo TTN Authorization: Bearer token)</label>
+        <input type="file" id="file-key" class="file-in" accept=".pem,.key,.txt">
+        <textarea id="tc-key" rows="4" placeholder="-----BEGIN PRIVATE KEY----- alebo Authorization: Bearer NNSXS..."></textarea>
+      </div>
+    </details>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content: space-between; margin-bottom: 8px;">
+      <label style="margin:0;" id="t-conf-lbl">Konfigurácia rádia a brány (station.conf)</label>
+      <div class="row">
+        <button type="button" id="btn-eui">Vyčítať EUI z čipu SX1302 a vložiť do configu</button>
+      </div>
+    </div>
+    <div class="row" style="margin-bottom: 8px;">
+      <span class="hint" style="margin:0;" id="t-band-lbl">Predvolené pásmo:</span>
+      <button type="button" class="sec" id="btn-tpl-eu">EU868</button>
+      <button type="button" class="sec" id="btn-tpl-us">US915</button>
+      <button type="button" class="sec" id="btn-tpl-au">AU915</button>
+      <button type="button" class="sec" id="btn-tpl-as">AS923</button>
+    </div>
+    <textarea id="conf" rows="16"></textarea>
+    <div class="row" style="margin-top: 12px;">
+      <button type="button" class="ok" id="btn-save">Uložiť všetko a reštartovať Basic Station</button>
+      <button type="button" class="sec" id="btn-logs">Obnoviť log</button>
+    </div>
+    <div id="msg"></div>
+  </div>
+
+  <div class="card">
+    <label id="t-logs-lbl">Posledné logy služby (journalctl -u basicstation)</label>
+    <pre id="logs">Načítavam logy...</pre>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

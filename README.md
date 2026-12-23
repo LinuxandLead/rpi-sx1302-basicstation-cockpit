@@ -117,6 +117,29 @@ This image is built upon existing open-source projects. Special thanks to their 
 * **Cockpit Project** — for the lightweight, modular Linux web management interface. This image adds a custom configuration plugin (`/usr/share/cockpit/basicstation`) for managing LoRa Basics Station and local device whitelisting.
 * **Semtech LoRa Basics Station** & **`sx1302_hal`** — for the LoRaWAN packet forwarder and concentrator hardware abstraction layer.
 * **Raspberry Pi OS** & **PiShrink** — for the base operating system and image shrinking utility.
+---
+
+## Repository Structure & GPL-3.0 Source Compliance
+
+All pre-built SD card `.img` releases are compiled directly from the source code and patches published in this repository in compliance with the **GNU General Public License v3.0 (GPL-3.0)**:
+
+* **`patches/0001-local-devaddr-whitelist.patch`** — Source patch for `src/lora.c` based on **Semtech LoRa Basics™ Station v2.0.6** (`platform=corecell`, `variant=std`). Adds `check_local_devaddr_whitelist()` for real-time, zero-restart uplink filtering via `/opt/basicstation/whitelist.conf`.
+* **`cockpit-basicstation/`** — Complete web management plugin (`index.html`, `app.js`, `whitelist.html`, `whitelist.js`, `style.css`, `manifest.json`) installed to `/usr/share/cockpit/basicstation/`.
+* **`config/`** — Default concentrator hardware configuration (`station.conf` for SX1302/SX1303 SPI & radio channels) and concentrator GPIO reset script (`reset_lgw.sh`).
+* **`systemd/`** — Service definitions (`basicstation.service` for automatic startup and `gateway-firstboot.service` + `gateway-firstboot.sh` for unique per-device key generation on first boot).
+
+## OTAA Devices & Local `DevAddr` Whitelist Behavior
+
+* **Join Requests (`MHDR = 0x00`) Always Pass:** OTAA `Join Request` frames do not carry a `DevAddr` (they contain `JoinEUI` and `DevEUI`). The local whitelist filter applies **exclusively to uplink data frames (`FRAMETYPE_DAUP` / `FRAMETYPE_DCUP`)**, so OTAA `Join Request` frames are always forwarded to the LNS (unless filtered by LNS `JoinEUI` rules).
+* **Allowing OTAA Data Traffic:** Once an OTAA join succeeds, the LNS assigns a dynamic `DevAddr` to the end-device. To allow subsequent data uplinks from OTAA nodes, add your LNS `DevAddr` allocation range to `/opt/basicstation/whitelist.conf` (for ChirpStack default NetID `0`/`1`, click **"+ Add ChirpStack Range (`00000000-01FFFFFF`)"** in the Cockpit *Whitelist* tab).
+
+---
+
+## Default Credentials & First-Boot Security
+
+* **Default Login:** `user` / `user` (`root` login is locked and disabled via SSH by default).
+* **Mandatory Password Change:** Immediately after first boot, log in via SSH (`ssh user@<gateway-ip>`) or Cockpit Terminal (`https://<gateway-ip>:9090`) and change the default password using `passwd`.
+* **Unique Per-Device Identity:** On first boot, `gateway-firstboot.service` automatically regenerates `/etc/machine-id`, creates unique SSH host keys (`/etc/ssh/ssh_host_*`), and generates a fresh self-signed TLS certificate for Cockpit.
 
 ---
 

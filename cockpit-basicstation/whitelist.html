@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<title>LoRa Whitelist</title>
+<script src="../base1/cockpit.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="header-row">
+    <h1 id="t-title">LoRa Whitelist — Filtrovanie zariadení</h1>
+    <div>
+      <button type="button" class="lang-btn" id="lang-sk">SK</button>
+      <button type="button" class="lang-btn" id="lang-en">EN</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content: space-between;">
+      <label style="margin:0;" id="t-en-lbl">Stav lokálneho filtra (/opt/basicstation/whitelist.conf)</label>
+      <label style="margin:0; cursor:pointer;">
+        <input type="checkbox" id="wl-enabled" style="width:auto; margin-right:6px;">
+        <span id="t-en-chk">Povoliť lokálny whitelist (zahadzovať cudzie pakety na bráne)</span>
+      </label>
+    </div>
+    <div class="hint" id="t-en-hint">Keď je vypnutý, brána preposiela všetky prijaté pakety na LNS. Zmeny platia okamžite bez reštartu služby.</div>
+  </div>
+  <div class="card">
+    <label id="t-dev-lbl">Povolené DevAddr adresy a rozsahy (každý riadok 1 položka)</label>
+    <textarea id="wl-devaddr" rows="9" placeholder="00000000-01FFFFFF&#10;26011A4F"></textarea>
+    <div class="row" style="margin-top:8px;">
+      <input type="text" id="single-dev" style="max-width:220px;" placeholder="napr. 26011A4F">
+      <button type="button" class="sec" id="btn-add-dev">+ Pridať konkrétne DevAddr</button>
+      <button type="button" class="sec" id="btn-add-cs-range">+ Pridať rozsah ChirpStack (00000000-01FFFFFF)</button>
+    </div>
+    <div class="hint" id="t-dev-hint">Zadajte buď rozsah (OD-DO v HEX, napr. 00000000-01FFFFFF) alebo samostatné 8-znakové DevAddr komerčného zariadenia (napr. 26011A4F).</div>
+    <div class="row" style="margin-top:14px;">
+      <button type="button" class="ok" id="btn-save">Uložiť whitelist</button>
+    </div>
+    <div id="msg"></div>
+  </div>
+  <script src="whitelist.js"></script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+--- a/src/lora.c
++++ b/src/lora.c
+@@ -34,6 +34,7 @@
+ #include "s2e.h"
+ #include "tc.h"
+ #include "timesync.h"
++#include <ctype.h>
+ 
+ // NOTE: This is not strictly conforming to LoRaWAN spec, which states:
+ // "The network server will ignore frames with a MIC that fails verification."
+@@ -42,6 +43,53 @@
+ #define MIC_CHECK_FAIL_LOG LVL_DEBUG
+ 
+ 
++static bool check_local_devaddr_whitelist(u4_t devaddr) {
++    FILE *fp = fopen("/opt/basicstation/whitelist.conf", "r");
++    if (fp == NULL) {
++        // File absent -> local whitelist disabled, forward all frames
++        return true;
++    }
++    char line[128];
++    bool has_rules = false;
++    while (fgets(line, sizeof(line), fp) != NULL) {
++        char *p = line;
++        while (*p && isspace((unsigned char)*p)) p++;
++        if (*p == '\0' || *p == '#') continue;
++
++        has_rules = true;
++        unsigned int start_addr = 0, end_addr = 0;
++        if (sscanf(p, "%8x-%8x", &start_addr, &end_addr) == 2) {
++            if (devaddr >= (u4_t)start_addr && devaddr <= (u4_t)end_addr) {
++                fclose(fp);
++                return true;
++            }
++        } else if (sscanf(p, "%8x", &start_addr) == 1) {
++            if (devaddr == (u4_t)start_addr) {
++                fclose(fp);
++                return true;
++            }
++        }
++    }
++    fclose(fp);
++    // If file exists but has no active rules, allow all; otherwise drop unmatched DevAddr
++    return !has_rules;
++}
++
+ // Table of LoRaWAN frame types
+ static const char* const FRAME_NAMES[] = {
+     [FRAMETYPE_JREQ]   = "JREQ",
+@@ -312,6 +360,11 @@ int s2e_onMsg (s2e_t* s2e, ujdec_t* D) {
+         u4_t devaddr = rt_rlsbf4(&frame[OFF_DEVADDR]);
+         u1_t fctrl   = frame[OFF_FCTRL];
+         u2_t fcnt    = rt_rlsbf2(&frame[OFF_FCNT]);
++
++        if (!check_local_devaddr_whitelist(devaddr)) {
++            LOG(MOD_S2E|VERBOSE, "DevAddr=%08X filtered by local whitelist", devaddr);
++            return 1;
++        }
+         int  foptslen = fctrl & FCTRL_FOPTSLEN;
+         int  off_fopts = OFF_FOPTS;
+         int  off_fport = off_fopts + foptslen;

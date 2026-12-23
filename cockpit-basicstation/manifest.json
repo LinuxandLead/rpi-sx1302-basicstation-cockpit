@@ -1,0 +1,14 @@
+{
+  "version": 0,
+  "menu": {
+    "index": {
+      "label": "LoRa Basic Station",
+      "order": 90
+    },
+    "whitelist": {
+      "label": "LoRa Whitelist",
+      "path": "whitelist.html",
+      "order": 91
+    }
+  }
+}
