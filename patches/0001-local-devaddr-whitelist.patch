@@ -62,4 +62,4 @@ index 4d63baa..6067d45 100644
 +    }
      u1_t netid = devaddr >> (32-7);
      if( ((1 << (netid & 0x1F)) & s2e_netidFilter[netid>>5]) == 0 ) {
-         xprintf(lbuf, "DevAddr=%X with NetID=%d filtered", devaddr, netid);
+         
