@@ -1,7 +1,6 @@
 [Unit]
 Description=Gateway First-Boot Unique Identity & Keys Generator
-Before=ssh.service cockpit.socket
-ConditionFirstBoot=yes
+Before=ssh.service
 
 [Service]
 Type=oneshot
