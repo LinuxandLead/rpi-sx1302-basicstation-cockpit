@@ -131,8 +131,8 @@ All pre-built SD card `.img` releases are compiled directly from the source code
 ## Default Credentials & First-Boot Security
 
 * **Default Login:** `user` / `user` (`root` login is locked and disabled via SSH by default).
-* **Mandatory Password Change:** Immediately after first boot, log in via SSH (`ssh user@<gateway-ip>`) or Cockpit Terminal (`https://<gateway-ip>:9090`) and change the default password using `passwd`.
-* **Unique Per-Device Identity:** On first boot, `gateway-firstboot.service` automatically regenerates `/etc/machine-id`, creates unique SSH host keys (`/etc/ssh/ssh_host_*`), and generates a fresh self-signed TLS certificate for Cockpit.
+* **Recommended Immediate Password Change:** Immediately after first boot, log in via SSH (`ssh user@<gateway-ip>`) or Cockpit Terminal (`https://<gateway-ip>:9090`) and change the default password using `passwd`.
+* **Unique Per-Device Identity:** On first boot, `systemd` automatically initializes a fresh `/etc/machine-id`, while `gateway-firstboot.service` generates unique SSH host keys (`/etc/ssh/ssh_host_*`) and triggers a new self-signed TLS certificate for Cockpit.
 
 ---
 

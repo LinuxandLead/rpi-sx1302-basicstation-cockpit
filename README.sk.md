@@ -133,8 +133,8 @@ Všetky publikované SD obrazy (`.img`) v sekcii Releases sú skompilované pria
 ## Predvolené prihlasovacie údaje a bezpečnosť pri prvom štarte
 
 * **Predvolený účet:** `user` / `user` (účet `root` je v predvolenom stave zamknutý a zakázaný v SSH).
-* **Okamžitá zmena hesla:** Ihneď po prvom spustení brány sa prihláste cez SSH (`ssh user@<IP_BRANY>`) alebo cez terminál v Cockpite (`https://<IP_BRANY>:9090`) a zmeňte predvolené heslo príkazom `passwd`.
-* **Unikátna identita každej brány:** Pri prvom štarte služba `gateway-firstboot.service` automaticky vygeneruje nový `/etc/machine-id`, unikátne SSH host kľúče (`/etc/ssh/ssh_host_*`) a nový TLS certifikát pre webové rozhranie Cockpit.
+* **Odporúčaná okamžitá zmena hesla:** Ihneď po prvom spustení brány sa prihláste cez SSH (`ssh user@<IP_BRANY>`) alebo cez terminál v Cockpite (`https://<IP_BRANY>:9090`) a zmeňte predvolené heslo príkazom `passwd`.
+* **Unikátna identita každej brány:** Pri prvom štarte `systemd` automaticky vygeneruje nový `/etc/machine-id`, zatiaľ čo služba `gateway-firstboot.service` vytvorí unikátne SSH host kľúče (`/etc/ssh/ssh_host_*`) a zabezpečí vygenerovanie nového TLS certifikátu pre Cockpit.
 
 
 ## Licencia
