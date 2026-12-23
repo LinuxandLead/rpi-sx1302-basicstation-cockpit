@@ -4,7 +4,7 @@
 
 # Raspberry Pi SX1302 / SX1303 — LoRa Basics Station Image & Cockpit Web UI
 
-Pripravený 64-bitový obraz systému Raspberry Pi OS Lite (`rpi-sx1302-basicstation-cockpit-v1.2.img.xz`) s predkompilovaným **Semtech LoRa Basics Station (v2.0.6)** a vlastným dvojjazyčným (**SK / EN**) **Cockpit Web UI pluginom** na správu **RAK7248 / RAK Hotspot V2** a ďalších SX1302/SX1303 brán.
+Pripravený 64-bitový obraz systému Raspberry Pi OS Lite (`rpi-sx1302-basicstation-cockpit-v1.2.1.img.xz`) s predkompilovaným **Semtech LoRa Basics Station (v2.0.6)** a vlastným dvojjazyčným (**SK / EN**) **Cockpit Web UI pluginom** na správu **RAK7248 / RAK Hotspot V2** a ďalších SX1302/SX1303 brán.
 
 ---
 
@@ -24,6 +24,7 @@ Pripravený 64-bitový obraz systému Raspberry Pi OS Lite (`rpi-sx1302-basicsta
 ---
 
 ## História verzií
+* **`v1.2.1`:** Pridaná služba `gateway-firstboot.service` na vygenerovanie unikátneho `/etc/machine-id`, SSH host kľúčov a TLS certifikátu Cockpitu pri prvom štarte; účet `root` je v predvolenom stave zamknutý.
 * **`v1.2.0`:** Pridané vlastné lokálne filtrovanie `DevAddr` priamo v C kóde brány (`/opt/basicstation/whitelist.conf`) s okamžitou aplikáciou bez reštartu služby a samostatná záložka **LoRa Whitelist** v Cockpite.
 * **`v1.1.0`:** Pridaná kompletná správa **TLS / mTLS certifikátov a Auth Tokenov** (`tc.trust`, `tc.crt`, `tc.key`), nahrávanie súborov a tlačidlo na vloženie systémového **Let's Encrypt Root CA** vo webovom rozhraní.
 * **`v1.0.0`:** Úvodné vydanie so 64-bitovým Raspberry Pi OS Lite, upraveným `sx1302_hal` (`25.0 °C` záloha pri chýbajúcom senzore) a dvojjazyčným (**SK / EN**) konfiguračným pluginom v Cockpite.
@@ -67,17 +68,12 @@ Pripravený 64-bitový obraz systému Raspberry Pi OS Lite (`rpi-sx1302-basicsta
 * **Minery bez Raspberry Pi** (napr. Bobcat Miner 300, Linxdot, Browan MerryIoT, Nebra Rock Pi verzia).
 ---
 
-## Predvolené prihlasovacie údaje a porty
-* **Webové rozhranie (Cockpit):** port `9090` (`IP-ADRESA-IP:9090`)
-* **Používateľ (SSH aj Web UI):** `user` / heslo: `user` *(pre ukladanie zmien v Cockpite klikni v hornej lište na **Turn on administrative access** a potvrď heslom `user`)*
-* **Heslo pre `root`:** `[toor]`
-
 > **Bezpečnostné odporúčanie:** Po úvodnom nastavení si nezabudnite zmeniť predvolené heslá pre účty `user` aj `root` (priamo v Cockpite v sekcii **Accounts** alebo v termináli príkazmi `passwd` a `sudo passwd root`).
 
 ---
 
 ## Zápis obrazu na SD kartu (podporované nástroje)
-Stiahnite si najnovší súbor `rpi-sx1302-basicstation-cockpit-v1.2.img.xz` zo sekcie **Releases** a zapíšte ho na microSD kartu (minimálne 8 GB) pomocou ktoréhokoľvek z nasledujúcich programov (súbor netreba vopred rozbaľovať):
+Stiahnite si najnovší súbor `rpi-sx1302-basicstation-cockpit-v1.2.1.img.xz` zo sekcie **Releases** a zapíšte ho na microSD kartu (minimálne 8 GB) pomocou ktoréhokoľvek z nasledujúcich programov (súbor netreba vopred rozbaľovať):
 
 * **Raspberry Pi Imager** *(Windows / macOS / Linux)*:
   1. Zvoľte **Operating System -> Use custom** a vyberte stiahnutý súbor `.img.xz`.
@@ -118,7 +114,6 @@ Tento obraz systému stavia na existujúcich open-source projektoch. Veľká vď
 * **Semtech LoRa Basics Station** & **`sx1302_hal`** — za LoRaWAN packet forwarder a hardvérovú vrstvu pre koncentrátory.
 * **Raspberry Pi OS** & **PiShrink** — za základný operačný systém a nástroj na zmenšenie obrazu disku.
 
----
 ---
 
 ## Štruktúra repozitára a súlad s licenciou GPL-3.0

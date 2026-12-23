@@ -4,7 +4,7 @@
 
 # Raspberry Pi SX1302 / SX1303 — LoRa Basics Station Image & Cockpit Web UI
 
-Ready-to-use 64-bit Raspberry Pi OS Lite image (`rpi-sx1302-basicstation-cockpit-v1.2.img.xz`) with pre-compiled **Semtech LoRa Basics Station (v2.0.6)** and a custom bilingual (**SK / EN**) **Cockpit Web UI plugin** for managing **RAK7248 / RAK Hotspot V2** and other SX1302/SX1303 gateways.
+Ready-to-use 64-bit Raspberry Pi OS Lite image (`rpi-sx1302-basicstation-cockpit-v1.2.1.img.xz`) with pre-compiled **Semtech LoRa Basics Station (v2.0.6)** and a custom bilingual (**SK / EN**) **Cockpit Web UI plugin** for managing **RAK7248 / RAK Hotspot V2** and other SX1302/SX1303 gateways.
 
 ---
 
@@ -24,6 +24,7 @@ Ready-to-use 64-bit Raspberry Pi OS Lite image (`rpi-sx1302-basicstation-cockpit
 ---
 
 ## Release History
+* **`v1.2.1`:** Added `gateway-firstboot.service` to generate unique `/etc/machine-id`, SSH host keys, and Cockpit TLS certificates on first boot; locked `root` login by default.
 * **`v1.2.0`:** Added custom C-level local `DevAddr` whitelist filtering (`/opt/basicstation/whitelist.conf`) with instant hot-reload (no service restart required) and a dedicated **LoRa Whitelist** tab in Cockpit.
 * **`v1.1.0`:** Added full **TLS / mTLS certificate & Auth Token management** (`tc.trust`, `tc.crt`, `tc.key`), file uploaders, and a one-click **Let's Encrypt Root CA** button in the Web UI.
 * **`v1.0.0`:** Initial release with 64-bit Raspberry Pi OS Lite, patched Semtech `sx1302_hal` (`25.0 °C` sensor fallback), and bilingual (**SK / EN**) Cockpit configuration plugin.
@@ -65,19 +66,11 @@ Ready-to-use 64-bit Raspberry Pi OS Lite image (`rpi-sx1302-basicstation-cockpit
 * **Legacy SX1301 gateways** (e.g., RAK7246, RAK2245, Helium Hotspot V1) — requires `lgw1301` instead of `corecell`.
 * **USB concentrators** (e.g., RAK2287 USB) — default configuration uses SPI (`/dev/spidev0.0`).
 * **Non-Raspberry Pi miners** (e.g., Bobcat Miner 300, Linxdot, Browan MerryIoT, Nebra Rock Pi edition).
----
-
-## Default Credentials & Ports
-* **Web UI (Cockpit):** port `9090` (`IP-ADDRESS:9090`)
-* **User Login (SSH & Web UI):** `user` / password: `user` *(click **Turn on administrative access** in the top bar of Cockpit and confirm with password `user` to save configuration files)*
-* **Root Password:** `[toor]`
-
-> **Security Tip:** Be sure to change the default passwords for both `user` and `root` after initial setup (via **Accounts** in Cockpit or by running `passwd` and `sudo passwd root` in the terminal).
 
 ---
 
 ## Flashing the Image (Supported Tools)
-Download the latest `rpi-sx1302-basicstation-cockpit-v1.2.img.xz` file from the **Releases** section and write it to a microSD card (minimum 8 GB) using any of the following tools (no manual decompression needed):
+Download the latest `rpi-sx1302-basicstation-cockpit-v1.2.1.img.xz` file from the **Releases** section and write it to a microSD card (minimum 8 GB) using any of the following tools (no manual decompression needed):
 
 * **Raspberry Pi Imager** *(Windows / macOS / Linux)*:
   1. Choose **Operating System -> Use custom** and select the downloaded `.img.xz` file.
