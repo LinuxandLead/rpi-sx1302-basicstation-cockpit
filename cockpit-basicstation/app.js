@@ -22,6 +22,12 @@ const I18N = {
     tlsSum: "TLS Certifikáty & Auth Token (voliteľné pre wss://)",
     btnLeCa: "Vložiť systémový Let's Encrypt Root CA",
     btnTlsClear: "Vymazať všetky certifikáty",
+    pinEnPh: "prázdne = nepoužiť",
+    trustLbl: "tc.trust (Server Root CA certifikát — ca.pem)",
+    crtLbl: "tc.crt (Klientský certifikát brány — len pre mTLS, cert.pem)",
+    crtPh: "-----BEGIN CERTIFICATE----- ... (voliteľné)",
+    keyLbl: "tc.key (Súkromný kľúč pre mTLS alebo TTN Authorization: Bearer token)",
+    keyPh: "-----BEGIN PRIVATE KEY----- alebo Authorization: Bearer NNSXS...",
     confLbl: "Konfigurácia rádia a brány (station.conf)",
     bandLbl: "Predvolené pásmo:",
     btnEui: "Vyčítať EUI z čipu SX1302 a vložiť do configu",
@@ -55,6 +61,12 @@ const I18N = {
     tlsSum: "TLS Certificates & Auth Token (optional for wss://)",
     btnLeCa: "Insert System Let's Encrypt Root CA",
     btnTlsClear: "Clear All Certificates",
+    pinEnPh: "empty = unused",
+    trustLbl: "tc.trust (Server Root CA Certificate — ca.pem)",
+    crtLbl: "tc.crt (Gateway Client Certificate — mTLS only, cert.pem)",
+    crtPh: "-----BEGIN CERTIFICATE----- ... (optional)",
+    keyLbl: "tc.key (Private Key for mTLS or TTN Authorization: Bearer token)",
+    keyPh: "-----BEGIN PRIVATE KEY----- or Authorization: Bearer NNSXS...",
     confLbl: "Radio & Gateway Configuration (station.conf)",
     bandLbl: "Band preset:",
     btnEui: "Read SX1302 Chip EUI & Insert into Config",
@@ -86,6 +98,7 @@ function applyLang(lang) {
     "t-gpio-hint": t.gpioHint, "t-uri-lbl": t.uriLbl, "t-uri-hint": t.uriHint,
     "btn-prod-ws": t.btnWs, "btn-prod-wss": t.btnWss, "btn-local": t.btnLocal,
     "t-tls-sum": t.tlsSum, "btn-le-ca": t.btnLeCa, "btn-tls-clear": t.btnTlsClear,
+    "t-trust-lbl": t.trustLbl, "t-crt-lbl": t.crtLbl, "t-key-lbl": t.keyLbl,
     "t-conf-lbl": t.confLbl, "t-band-lbl": t.bandLbl, "btn-eui": t.btnEui,
     "btn-save": t.btnSave, "btn-logs": t.btnLogs, "t-logs-lbl": t.logsLbl
   };
@@ -93,6 +106,9 @@ function applyLang(lang) {
     const el = document.getElementById(k);
     if (el) el.textContent = v;
   }
+  const pinEnEl = document.getElementById("pin-en"); if (pinEnEl) pinEnEl.placeholder = t.pinEnPh;
+  const tcCrtEl = document.getElementById("tc-crt"); if (tcCrtEl) tcCrtEl.placeholder = t.crtPh;
+  const tcKeyEl = document.getElementById("tc-key"); if (tcKeyEl) tcKeyEl.placeholder = t.keyPh;
   document.getElementById("lang-sk").style.background = lang === "sk" ? "#0066cc" : "#3c3f42";
   document.getElementById("lang-en").style.background = lang === "en" ? "#0066cc" : "#3c3f42";
 }

@@ -56,15 +56,15 @@
           <button type="button" class="danger" id="btn-tls-clear">Vymazať všetky certifikáty</button>
         </div>
 
-        <label for="tc-trust">tc.trust (Server Root CA certifikát — ca.pem)</label>
+        <label id="t-trust-lbl" for="tc-trust">tc.trust (Server Root CA certifikát — ca.pem)</label>
         <input type="file" id="file-trust" class="file-in" accept=".pem,.crt,.cer,.txt">
         <textarea id="tc-trust" rows="4" placeholder="-----BEGIN CERTIFICATE----- ..."></textarea>
 
-        <label for="tc-crt" style="margin-top: 10px;">tc.crt (Klientský certifikát brány — len pre mTLS, cert.pem)</label>
+        <label id="t-crt-lbl" for="tc-crt" style="margin-top: 10px;">tc.crt (Klientský certifikát brány — len pre mTLS, cert.pem)</label>
         <input type="file" id="file-crt" class="file-in" accept=".pem,.crt,.cer,.txt">
         <textarea id="tc-crt" rows="4" placeholder="-----BEGIN CERTIFICATE----- ... (voliteľné)"></textarea>
 
-        <label for="tc-key" style="margin-top: 10px;">tc.key (Súkromný kľúč pre mTLS alebo TTN Authorization: Bearer token)</label>
+        <label id="t-key-lbl" for="tc-key" style="margin-top: 10px;">tc.key (Súkromný kľúč pre mTLS alebo TTN Authorization: Bearer token)</label>
         <input type="file" id="file-key" class="file-in" accept=".pem,.key,.txt">
         <textarea id="tc-key" rows="4" placeholder="-----BEGIN PRIVATE KEY----- alebo Authorization: Bearer NNSXS..."></textarea>
       </div>
