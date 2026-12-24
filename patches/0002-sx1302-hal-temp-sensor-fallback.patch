@@ -1,25 +1,38 @@
+diff --git a/libloragw/src/loragw_hal.c b/libloragw/src/loragw_hal.c
+index 60e8387..d0f2a97 100644
 --- a/libloragw/src/loragw_hal.c
 +++ b/libloragw/src/loragw_hal.c
-@@ -1158,8 +1158,9 @@ int lgw_start(void) {
-         /* Find the temperature sensor on the known supported ports */
-         if (i2c_linuxdev_open(I2C_DEVICE, I2C_PORT_STTS751, &tsensor_handle) != LGW_I2C_SUCCESS) {
--            printf("ERROR: no temperature sensor found.\n");
+@@ -1117,8 +1117,8 @@ int lgw_start(void) {
+             }
+         }
+         if (i == sizeof I2C_PORT_TEMP_SENSOR) {
+-            ERROR_PRINTF("no temperature sensor found.\n");
 -            return LGW_HAL_ERROR;
-+            printf("WARNING: no temperature sensor found, falling back to 25.0 C.\n");
-+            tsensor_handle = -1;
++            INFO_PRINTF("WARN: no temperature sensor found, using 25.0C fallback.\n");
++            ts_fd = -1;
          }
  
          /* Configure ADC AD338R for full duplex (CN490 reference design) */
-@@ -1434,8 +1435,12 @@ int lgw_receive(uint8_t max_pkt, struct lgw_pkt_rx_s *pkt_data) {
-     /* Get temperature measurement */
-     if (CONTEXT_BOARD.full_duplex == false) {
--        if (stts751_get_temperature(tsensor_handle, &temperature) != LGW_I2C_SUCCESS) {
--            printf("ERROR: failed to get temperature measurement\n");
--            return LGW_HAL_ERROR;
-+        if (tsensor_handle < 0) {
-+            temperature = 25.0f;
-+        } else if (stts751_get_temperature(tsensor_handle, &temperature) != LGW_I2C_SUCCESS) {
-+            printf("WARNING: failed to get temperature measurement, using 25.0 C\n");
-+            temperature = 25.0f;
-         }
+@@ -1225,7 +1225,7 @@ int lgw_stop(void) {
+         err = LGW_HAL_ERROR;
      }
+ 
+-    if (CONTEXT_COM_TYPE == LGW_COM_SPI) {
++    if (CONTEXT_COM_TYPE == LGW_COM_SPI && ts_fd >= 0) {
+         DEBUG_MSG("INFO: Closing I2C for temperature sensor\n");
+         x = i2c_linuxdev_close(ts_fd);
+         if (x != 0) {
+@@ -1602,7 +1602,12 @@ int lgw_get_temperature(float* temperature) {
+ 
+     switch (CONTEXT_COM_TYPE) {
+         case LGW_COM_SPI:
+-            err = stts751_get_temperature(ts_fd, ts_addr, temperature);
++            if (ts_fd < 0) {
++                *temperature = 25.0f;
++                err = LGW_HAL_SUCCESS;
++            } else {
++                err = stts751_get_temperature(ts_fd, ts_addr, temperature);
++            }
+             break;
+         case LGW_COM_USB:
+             err = lgw_com_get_temperature(temperature);
