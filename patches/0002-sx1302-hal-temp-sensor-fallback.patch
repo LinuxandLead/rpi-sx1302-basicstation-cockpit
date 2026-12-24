@@ -1,0 +1,25 @@
+--- a/libloragw/src/loragw_hal.c
++++ b/libloragw/src/loragw_hal.c
+@@ -1158,8 +1158,9 @@ int lgw_start(void) {
+         /* Find the temperature sensor on the known supported ports */
+         if (i2c_linuxdev_open(I2C_DEVICE, I2C_PORT_STTS751, &tsensor_handle) != LGW_I2C_SUCCESS) {
+-            printf("ERROR: no temperature sensor found.\n");
+-            return LGW_HAL_ERROR;
++            printf("WARNING: no temperature sensor found, falling back to 25.0 C.\n");
++            tsensor_handle = -1;
+         }
+ 
+         /* Configure ADC AD338R for full duplex (CN490 reference design) */
+@@ -1434,8 +1435,12 @@ int lgw_receive(uint8_t max_pkt, struct lgw_pkt_rx_s *pkt_data) {
+     /* Get temperature measurement */
+     if (CONTEXT_BOARD.full_duplex == false) {
+-        if (stts751_get_temperature(tsensor_handle, &temperature) != LGW_I2C_SUCCESS) {
+-            printf("ERROR: failed to get temperature measurement\n");
+-            return LGW_HAL_ERROR;
++        if (tsensor_handle < 0) {
++            temperature = 25.0f;
++        } else if (stts751_get_temperature(tsensor_handle, &temperature) != LGW_I2C_SUCCESS) {
++            printf("WARNING: failed to get temperature measurement, using 25.0 C\n");
++            temperature = 25.0f;
+         }
+     }

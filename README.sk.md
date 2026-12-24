@@ -66,9 +66,6 @@ Pripravený 64-bitový obraz systému Raspberry Pi OS Lite (`rpi-sx1302-basicsta
 * **Staršie SX1301 brány** (napr. RAK7246, RAK2245, Helium Hotspot V1) — vyžadujú `lgw1301` namiesto `corecell`.
 * **USB koncentrátory** (napr. RAK2287 USB) — predvolená konfigurácia používa SPI (`/dev/spidev0.0`).
 * **Minery bez Raspberry Pi** (napr. Bobcat Miner 300, Linxdot, Browan MerryIoT, Nebra Rock Pi verzia).
----
-
-> **Bezpečnostné odporúčanie:** Po úvodnom nastavení si nezabudnite zmeniť predvolené heslá pre účty `user` aj `root` (priamo v Cockpite v sekcii **Accounts** alebo v termináli príkazmi `passwd` a `sudo passwd root`).
 
 ---
 
@@ -121,6 +118,7 @@ Tento obraz systému stavia na existujúcich open-source projektoch. Veľká vď
 Všetky publikované SD obrazy (`.img`) v sekcii Releases sú skompilované priamo zo zdrojových kódov a patchov zverejnených v tomto repozitári v súlade s licenciou **GNU General Public License v3.0 (GPL-3.0)**:
 
 * **`patches/0001-local-devaddr-whitelist.patch`** — Zdrojový patch pre súbor `src/lora.c` založený na **Semtech LoRa Basics™ Station v2.0.6** (`platform=corecell`, `variant=std`). Pridáva funkciu `check_local_devaddr_whitelist()` pre okamžité filtrovanie prichádzajúcich paketov cez `/opt/basicstation/whitelist.conf` bez reštartu služby.
+* **`patches/0002-sx1302-hal-temp-sensor-fallback.patch`** — Zdrojový patch pre súbor `libloragw/src/loragw_hal.c` (`sx1302_hal` v2.1.0), ktorý zabezpečuje predvolenú teplotu `25.0 °C` vo funkciách `lgw_start()` a `lgw_receive()` na koncentrátoroch bez integrovaného I2C teplotného senzora STTS751.
 * **`cockpit-basicstation/`** — Kompletný webový plugin pre Cockpit (`index.html`, `app.js`, `whitelist.html`, `whitelist.js`, `style.css`, `manifest.json`), ktorý sa inštaluje do `/usr/share/cockpit/basicstation/`.
 * **`config/`** — Predvolená hardvérová konfigurácia koncentrátora (`station.conf` pre SX1302/SX1303 SPI a rádiové kanály) a resetovací skript koncentrátora (`reset_lgw.sh`).
 * **`systemd/`** — Definície systémových služieb (`basicstation.service` pre automatické spúšťanie brány a `gateway-firstboot.service` + `gateway-firstboot.sh` na vygenerovanie unikátnych kľúčov pri prvom štarte).
@@ -136,7 +134,10 @@ Všetky publikované SD obrazy (`.img`) v sekcii Releases sú skompilované pria
 * **Odporúčaná okamžitá zmena hesla:** Ihneď po prvom spustení brány sa prihláste cez SSH (`ssh user@<IP_BRANY>`) alebo cez terminál v Cockpite (`https://<IP_BRANY>:9090`) a zmeňte predvolené heslo príkazom `passwd`.
 * **Unikátna identita každej brány:** Pri prvom štarte `systemd` automaticky vygeneruje nový `/etc/machine-id`, zatiaľ čo služba `gateway-firstboot.service` vytvorí unikátne SSH host kľúče (`/etc/ssh/ssh_host_*`) a zabezpečí vygenerovanie nového TLS certifikátu pre Cockpit.
 
+---
 
 ## Licencia
-Tento projekt (vlastný Cockpit plugin, úpravy HAL/whitelist knižníc a konfigurácia) je zverejnený ako slobodný open-source softvér pod licenciou **GNU General Public License v3.0 (GPL-3.0)** — môžete ho voľne používať, upravovať a ďalej šíriť bez akýchkoľvek obmedzení.
+
+* **Vlastný kód a konfigurácia (GPL-3.0):** Vlastný webový plugin pre Cockpit (`cockpit-basicstation/`), zdrojové patche pre HAL a whitelist (`patches/`), systemd jednotky (`systemd/`) a konfigurácia obrazu sú zverejnené pod licenciou **GNU General Public License v3.0 (GPL-3.0)** — môžete ich voľne používať, upravovať a ďalej šíriť za podmienok licencie GPL-3.0.
+* **Pôvodné komponenty tretích strán (BSD-3-Clause):** Knižnice **Semtech LoRa Basics™ Station** a **`sx1302_hal`** podliehajú svojim pôvodným licenciám **Semtech BSD-3-Clause**.
 

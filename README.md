@@ -117,6 +117,7 @@ This image is built upon existing open-source projects. Special thanks to their 
 All pre-built SD card `.img` releases are compiled directly from the source code and patches published in this repository in compliance with the **GNU General Public License v3.0 (GPL-3.0)**:
 
 * **`patches/0001-local-devaddr-whitelist.patch`** — Source patch for `src/lora.c` based on **Semtech LoRa Basics™ Station v2.0.6** (`platform=corecell`, `variant=std`). Adds `check_local_devaddr_whitelist()` for real-time, zero-restart uplink filtering via `/opt/basicstation/whitelist.conf`.
+* **`patches/0002-sx1302-hal-temp-sensor-fallback.patch`** — Source patch for `libloragw/src/loragw_hal.c` (`sx1302_hal` v2.1.0) providing a `25.0 °C` fallback in `lgw_start()` and `lgw_receive()` on concentrators without an onboard STTS751 I2C temperature sensor.
 * **`cockpit-basicstation/`** — Complete web management plugin (`index.html`, `app.js`, `whitelist.html`, `whitelist.js`, `style.css`, `manifest.json`) installed to `/usr/share/cockpit/basicstation/`.
 * **`config/`** — Default concentrator hardware configuration (`station.conf` for SX1302/SX1303 SPI & radio channels) and concentrator GPIO reset script (`reset_lgw.sh`).
 * **`systemd/`** — Service definitions (`basicstation.service` for automatic startup and `gateway-firstboot.service` + `gateway-firstboot.sh` for unique per-device key generation on first boot).
@@ -137,5 +138,7 @@ All pre-built SD card `.img` releases are compiled directly from the source code
 ---
 
 ## License
-This project (custom Cockpit plugin, HAL/whitelist patches, and build configuration) is released as free and open-source software under the **GNU General Public License v3.0 (GPL-3.0)** — feel free to use, modify, and share it without any restrictions.
+
+* **Custom Code & Configuration (GPL-3.0):** The custom Cockpit Web UI plugin (`cockpit-basicstation/`), HAL/whitelist source patches (`patches/`), systemd units (`systemd/`), and build configuration are licensed under the **GNU General Public License v3.0 (GPL-3.0)** — you are free to use, modify, and redistribute them under the terms of the GPL-3.0 license.
+* **Upstream Components (BSD-3-Clause):** **Semtech LoRa Basics™ Station** and **`sx1302_hal`** remain subject to their original **Semtech BSD-3-Clause** licenses.
 
