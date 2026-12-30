@@ -13,6 +13,8 @@ const I18N = {
     msgSaveRun: "Ukladám whitelist...",
     msgSaveOk: "Whitelist uložený (platí okamžite bez výpadku brány)!",
     msgBadAddr: "Neplatné DevAddr (zadajte presne 8 HEX znakov, napr. 26011A4F).",
+    msgBadLine: "Neplatný formát DevAddr: ",
+    msgBadRange: "Obrátený rozsah (začiatok > koniec): ",
     msgErr: "Chyba: "
   },
   en: {
@@ -28,6 +30,8 @@ const I18N = {
     msgSaveRun: "Saving whitelist...",
     msgSaveOk: "Whitelist saved (active immediately without service restart)!",
     msgBadAddr: "Invalid DevAddr (enter exactly 8 HEX characters, e.g. 26011A4F).",
+    msgBadLine: "Invalid DevAddr format: ",
+    msgBadRange: "Reversed range (start > end): ",
     msgErr: "Error: "
   }
 };
@@ -74,7 +78,12 @@ document.getElementById("btn-save").addEventListener("click", () => {
   }
   const lines = document.getElementById("wl-devaddr").value.split("\n").map(l => l.trim().toUpperCase()).filter(Boolean);
   for (const line of lines) {
-    if (!/^[0-9A-F]{8}$/.test(line) && !/^[0-9A-F]{8}-[0-9A-F]{8}$/.test(line)) { setMsg("Invalid DevAddr format: " + line, true); return; }
+    if (!/^[0-9A-F]{8}$/.test(line) && !/^[0-9A-F]{8}-[0-9A-F]{8}$/.test(line)) { setMsg(I18N[curLang].msgBadLine + line, true); return; }
+    // Obrátený rozsah by v lora.c nevyhovel žiadnej adrese -> brána by zahadzovala všetky uplinky
+    if (line.includes("-")) {
+      const [from, to] = line.split("-").map(h => parseInt(h, 16));
+      if (from > to) { setMsg(I18N[curLang].msgBadRange + line, true); return; }
+    }
   }
   fWl.replace(lines.join("\n") + (lines.length ? "\n" : ""))
     .then(() => setMsg(I18N[curLang].msgSaveOk)).catch(e => setMsg(I18N[curLang].msgErr + e.message, true));
